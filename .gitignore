@@ -1,0 +1,5 @@
+# Configuración local de herramientas
+.claude/
+
+# Configuración del editor (opcional)
+.vscode/

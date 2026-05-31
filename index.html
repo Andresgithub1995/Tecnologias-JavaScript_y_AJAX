@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad 2 — Tecnologías JavaScript y AJAX</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a252f, #2980b9);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.3rem;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.75;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* ── Secciones ── */
+        .seccion {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        }
+
+        .seccion-titulo {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1a252f;
+            border-bottom: 3px solid #2980b9;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .seccion-titulo span.badge {
+            background: #2980b9;
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Ejercicios JS ── */
+        .ejercicio {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 1.4rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .ejercicio:last-child {
+            margin-bottom: 0;
+        }
+
+        .ejercicio h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1a252f;
+            margin-bottom: 1rem;
+        }
+
+        .ejercicio h3 .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: #2980b9;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 0.4rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.8rem;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            flex: 1;
+            min-width: 180px;
+            padding: 0.55rem 0.9rem;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.93rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(41,128,185,0.18);
+        }
+
+        button {
+            padding: 0.55rem 1.2rem;
+            background: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.93rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: background 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        button:hover { background: #1f6699; transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+
+        .resultado {
+            padding: 0.7rem 1rem;
+            background: #eaf4fd;
+            border-left: 4px solid #2980b9;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            min-height: 2.4rem;
+            color: #1a252f;
+            font-weight: 500;
+            transition: background 0.25s, border-color 0.25s;
+        }
+
+        .resultado.success {
+            background: #eafaf1;
+            border-color: #27ae60;
+            color: #1e8449;
+        }
+
+        .resultado.warning {
+            background: #fef9e7;
+            border-color: #f39c12;
+            color: #9a6700;
+        }
+
+        .resultado.error {
+            background: #fdecea;
+            border-color: #e74c3c;
+            color: #c0392b;
+        }
+
+        /* ── Sección AJAX ── */
+        .ajax-url-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .ajax-url-bar input {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .ajax-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .ajax-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: 1; }
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .ajax-panel {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .ajax-panel-titulo {
+            background: #1a252f;
+            color: #ecf0f1;
+            padding: 0.55rem 1rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .ajax-panel-cuerpo {
+            padding: 0.9rem 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.82rem;
+            min-height: 70px;
+            max-height: 220px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+
+        .ajax-panel.contenidos-panel .ajax-panel-cuerpo {
+            max-height: 340px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #95a5a6;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Actividad 2 — Tecnologías JavaScript y AJAX</h1>
+    <p>Desarrollo de Aplicaciones en Red &nbsp;·&nbsp; UNIR</p>
+</header>
+
+<main>
+
+    <!-- ═══════════════════════════════════════════
+         SECCIÓN JAVASCRIPT
+    ═══════════════════════════════════════════ -->
+    <section class="seccion" id="seccion-js">
+        <h2 class="seccion-titulo">
+            JavaScript <span class="badge">4 ejercicios</span>
+        </h2>
+
+        <!-- JS 1: Palíndromo -->
+        <div class="ejercicio">
+            <h3><span class="num">1</span>Detectar si una cadena es un palíndromo</h3>
+            <div class="input-group">
+                <input type="text" id="js1-input" placeholder="Ej: Ana, radar, reconocer…" />
+                <button onclick="comprobarPalindromo()">Comprobar</button>
+            </div>
+            <div class="resultado" id="js1-resultado">Introduce una cadena y pulsa <strong>Comprobar</strong>.</div>
+        </div>
+
+        <!-- JS 2: Mayor de dos números -->
+        <div class="ejercicio">
+            <h3><span class="num">2</span>¿Cuál es el mayor de dos números?</h3>
+            <div class="input-group">
+                <input type="number" id="js2-num1" placeholder="Primer número" />
+                <input type="number" id="js2-num2" placeholder="Segundo número" />
+                <button onclick="compararNumeros()">Comparar</button>
+            </div>
+            <div class="resultado" id="js2-resultado">Introduce dos números y pulsa <strong>Comparar</strong>.</div>
+        </div>
+
+        <!-- JS 3: Vocales que aparecen -->
+        <div class="ejercicio">
+            <h3><span class="num">3</span>Vocales que aparecen en una frase</h3>
+            <div class="input-group">
+                <input type="text" id="js3-input" placeholder="Ej: Hola mundo…" />
+                <button onclick="mostrarVocales()">Analizar</button>
+            </div>
+            <div class="resultado" id="js3-resultado">Introduce una frase y pulsa <strong>Analizar</strong>.</div>
+        </div>
+
+        <!-- JS 4: Cuántas veces aparece cada vocal -->
+        <div class="ejercicio">
+            <h3><span class="num">4</span>¿Cuántas veces aparece cada vocal?</h3>
+            <div class="input-group">
+                <input type="text" id="js4-input" placeholder="Ej: Hola mundo…" />
+                <button onclick="contarVocales()">Contar</button>
+            </div>
+            <div class="resultado" id="js4-resultado">Introduce una frase y pulsa <strong>Contar</strong>.</div>
+        </div>
+
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         SECCIÓN AJAX
+    ═══════════════════════════════════════════ -->
+    <section class="seccion" id="seccion-ajax">
+        <h2 class="seccion-titulo">
+            AJAX <span class="badge">5 ejercicios</span>
+        </h2>
+
+        <!-- URL + botón -->
+        <div class="ajax-url-bar">
+            <input type="text" id="ajax-url" placeholder="URL de la página…" />
+            <button onclick="mostrarContenidos()">Mostrar Contenidos</button>
+        </div>
+
+        <div class="ajax-grid">
+
+            <!-- Estado de la petición (AJAX 3) -->
+            <div class="ajax-panel">
+                <div class="ajax-panel-titulo">Estados de la petición</div>
+                <div class="ajax-panel-cuerpo" id="ajax-estado">No iniciada</div>
+            </div>
+
+            <!-- Código de estado (AJAX 5) -->
+            <div class="ajax-panel">
+                <div class="ajax-panel-titulo">Código de estado</div>
+                <div class="ajax-panel-cuerpo" id="ajax-codigo">—</div>
+            </div>
+
+            <!-- Cabeceras HTTP (AJAX 4) -->
+            <div class="ajax-panel full-width">
+                <div class="ajax-panel-titulo">Cabeceras HTTP de la respuesta del servidor</div>
+                <div class="ajax-panel-cuerpo" id="ajax-cabeceras">—</div>
+            </div>
+
+            <!-- Contenidos (AJAX 2) -->
+            <div class="ajax-panel contenidos-panel full-width">
+                <div class="ajax-panel-titulo">Contenidos</div>
+                <div class="ajax-panel-cuerpo" id="ajax-contenidos">—</div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Actividad 2 &nbsp;·&nbsp; Desarrollo de Aplicaciones en Red &nbsp;·&nbsp; UNIR
+</footer>
+
+<script>
+
+/* ================================================================
+   EJERCICIOS JAVASCRIPT
+================================================================ */
+
+// JS 1 — Palíndromo
+function comprobarPalindromo() {
+    const valor = document.getElementById('js1-input').value.trim();
+    const resultado = document.getElementById('js1-resultado');
+
+    if (!valor) {
+        mostrarResultado(resultado, 'Por favor, introduce una cadena.', 'warning');
+        return;
+    }
+
+    // Quitar tildes, espacios y pasar a minúsculas
+    const normalizada = valor
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+    const invertida = normalizada.split('').reverse().join('');
+    const esPalindromo = normalizada === invertida;
+
+    if (esPalindromo) {
+        mostrarResultado(resultado, `"${valor}" SÍ es un palíndromo.`, 'success');
+    } else {
+        mostrarResultado(resultado, `"${valor}" NO es un palíndromo.`, 'error');
+    }
+}
+
+// JS 2 — Mayor de dos números
+function compararNumeros() {
+    const v1 = document.getElementById('js2-num1').value;
+    const v2 = document.getElementById('js2-num2').value;
+    const resultado = document.getElementById('js2-resultado');
+
+    if (v1 === '' || v2 === '') {
+        mostrarResultado(resultado, 'Por favor, introduce los dos números.', 'warning');
+        return;
+    }
+
+    const a = parseFloat(v1);
+    const b = parseFloat(v2);
+
+    if (a > b) {
+        mostrarResultado(resultado, `El número mayor es: ${a}`, 'success');
+    } else if (b > a) {
+        mostrarResultado(resultado, `El número mayor es: ${b}`, 'success');
+    } else {
+        mostrarResultado(resultado, `Ambos números son iguales (${a}).`, 'success');
+    }
+}
+
+// JS 3 — Vocales que aparecen en la frase
+function mostrarVocales() {
+    const frase = document.getElementById('js3-input').value;
+    const resultado = document.getElementById('js3-resultado');
+
+    if (!frase.trim()) {
+        mostrarResultado(resultado, 'Por favor, introduce una frase.', 'warning');
+        return;
+    }
+
+    const coincidencias = frase.match(/[aeiouáéíóúü]/gi) || [];
+    const unicas = [...new Set(coincidencias.map(v => v.toLowerCase()))].sort();
+
+    if (unicas.length > 0) {
+        mostrarResultado(resultado, `Vocales encontradas: ${unicas.join(', ')}`, 'success');
+    } else {
+        mostrarResultado(resultado, 'No se encontraron vocales en la frase.', 'warning');
+    }
+}
+
+// JS 4 — Cuántas veces aparece cada vocal
+function contarVocales() {
+    const frase = document.getElementById('js4-input').value;
+    const resultado = document.getElementById('js4-resultado');
+
+    if (!frase.trim()) {
+        mostrarResultado(resultado, 'Por favor, introduce una frase.', 'warning');
+        return;
+    }
+
+    const conteo = {};
+    for (const char of frase.toLowerCase()) {
+        // Normalizar vocal con tilde a su forma base
+        const base = char.normalize('NFD').replace(/[̀-ͯ]/g, '');
+        if ('aeiou'.includes(base)) {
+            conteo[base] = (conteo[base] || 0) + 1;
+        }
+    }
+
+    if (Object.keys(conteo).length === 0) {
+        mostrarResultado(resultado, 'No se encontraron vocales en la frase.', 'warning');
+    } else {
+        const desglose = Object.entries(conteo)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([v, n]) => `${v.toUpperCase()}: ${n} ${n > 1 ? 'veces' : 'vez'}`)
+            .join('  |  ');
+        mostrarResultado(resultado, desglose, 'success');
+    }
+}
+
+// Función auxiliar para mostrar resultados con estilo
+function mostrarResultado(elemento, texto, tipo) {
+    elemento.textContent = texto;
+    elemento.className = 'resultado ' + (tipo || '');
+}
+
+
+/* ================================================================
+   EJERCICIOS AJAX
+================================================================ */
+
+// AJAX 1 — Al cargar la página, poner la URL actual en el cuadro de texto
+window.addEventListener('load', function () {
+    document.getElementById('ajax-url').value = window.location.href;
+    document.getElementById('ajax-estado').textContent = 'No iniciada';
+});
+
+// AJAX 2, 3, 4 y 5 — Mostrar contenidos mediante XMLHttpRequest
+function mostrarContenidos() {
+    const url = document.getElementById('ajax-url').value.trim();
+
+    if (!url) {
+        document.getElementById('ajax-estado').textContent =
+            'Error: no se ha introducido ninguna URL.';
+        return;
+    }
+
+    // Limpiar paneles
+    document.getElementById('ajax-contenidos').textContent = '—';
+    document.getElementById('ajax-cabeceras').textContent = '—';
+    document.getElementById('ajax-codigo').textContent = '—';
+
+    // AJAX 3 — Estado inicial antes de abrir la conexión
+    document.getElementById('ajax-estado').textContent =
+        'No iniciada (readyState: 0 — UNSENT)';
+
+    const xhr = new XMLHttpRequest();
+
+    // AJAX 3 — Actualizar estado con cada cambio de readyState
+    xhr.onreadystatechange = function () {
+        const descripciones = {
+            0: 'No iniciada (readyState: 0 — UNSENT)',
+            1: 'Conexión abierta (readyState: 1 — OPENED)',
+            2: 'Cabeceras recibidas (readyState: 2 — HEADERS_RECEIVED)',
+            3: 'Descargando datos (readyState: 3 — LOADING)',
+            4: 'Completada (readyState: 4 — DONE)'
+        };
+
+        document.getElementById('ajax-estado').textContent =
+            descripciones[xhr.readyState] || 'Estado desconocido';
+
+        if (xhr.readyState === 4) {
+            // AJAX 2 — Mostrar contenido de la respuesta
+            document.getElementById('ajax-contenidos').textContent =
+                xhr.responseText || '(respuesta vacía)';
+
+            // AJAX 4 — Mostrar todas las cabeceras de la respuesta
+            const cabeceras = xhr.getAllResponseHeaders();
+            document.getElementById('ajax-cabeceras').textContent =
+                cabeceras ? cabeceras.trim() : '(no se pudieron obtener las cabeceras)';
+
+            // AJAX 5 — Mostrar código y texto de estado
+            document.getElementById('ajax-codigo').textContent =
+                `${xhr.status} ${xhr.statusText}`;
+        }
+    };
+
+    // Manejar error de red (p. ej. CORS, URL no alcanzable)
+    xhr.onerror = function () {
+        document.getElementById('ajax-estado').textContent =
+            'Error de red (posible restricción CORS o URL no alcanzable).';
+        document.getElementById('ajax-contenidos').textContent =
+            'No se pudo cargar el contenido.\n\n' +
+            'Nota: para evitar restricciones CORS, abre esta página desde\n' +
+            'un servidor local (p. ej. ejecuta server.py y accede a\n' +
+            'http://localhost:8000/index.html).';
+        document.getElementById('ajax-codigo').textContent = 'Error de red';
+    };
+
+    xhr.open('GET', url, true);
+    xhr.send();
+}
+
+// Tecla Enter en inputs JS
+document.getElementById('js1-input').addEventListener('keypress', e => { if (e.key === 'Enter') comprobarPalindromo(); });
+document.getElementById('js2-num1').addEventListener('keypress', e => { if (e.key === 'Enter') compararNumeros(); });
+document.getElementById('js2-num2').addEventListener('keypress', e => { if (e.key === 'Enter') compararNumeros(); });
+document.getElementById('js3-input').addEventListener('keypress', e => { if (e.key === 'Enter') mostrarVocales(); });
+document.getElementById('js4-input').addEventListener('keypress', e => { if (e.key === 'Enter') contarVocales(); });
+document.getElementById('ajax-url').addEventListener('keypress', e => { if (e.key === 'Enter') mostrarContenidos(); });
+
+</script>
+</body>
+</html>
